@@ -1,0 +1,8 @@
+name: New Environment
+values:
+  - key: BASE_URL
+    value: ''
+  - key: PATIENT_TOKEN
+    secret: true
+  - key: DOCTOR_TOKEN
+    secret: true
