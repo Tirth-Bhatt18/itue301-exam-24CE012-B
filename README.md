@@ -133,3 +133,8 @@ Interpretation: cache hits should usually be quicker because they avoid the Mong
 ## Final report screenshots
 
 The exam handout asks for these in the submitted PDF report: appointment cards with both filters; Postman booking `201` and duplicate-slot `409`; build output with the separate chunk; DevTools Network under Slow 3G showing the chunk loaded only on `/doctor`; `X-Cache: MISS` then `HIT`; request log before `[REMINDER] done`; and the saved Appointment in MongoDB Compass/Atlas.
+
+## Known limitations
+
+- The exam specifies `react-router-dom` v6. The current v6 release triggers one high and one moderate `npm audit` advisory, and npm only reports a fix in v7; upgrading would violate the required stack.
+- The database clash check is intentionally a simple `findOne` followed by a save for this practical. It can race across multiple backend instances; see the scaling analysis for the database-level fix.
