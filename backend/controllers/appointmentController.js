@@ -117,6 +117,13 @@ async function updateAppointmentStatus(req, res, next) {
     }
 
     const currentIndex = statusOrder.indexOf(appointment.status);
+    if (currentIndex === -1) {
+      return res.status(400).json({
+        success: false,
+        message: 'Cancelled appointments cannot move through the visit statuses'
+      });
+    }
+
     const nextStatus = statusOrder[currentIndex + 1];
     if (!nextStatus || req.body.status !== nextStatus) {
       return res.status(400).json({
