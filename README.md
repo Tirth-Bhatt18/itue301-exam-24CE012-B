@@ -77,6 +77,22 @@ npm run dev
 
 `frontend/.env` should set `VITE_API_URL=http://localhost:5000/api/v1`. Open the local URL printed by Vite.
 
+## Run with Docker Compose
+
+Copy `backend/.env.example` to `backend/.env` and set a private `JWT_SECRET`. Compose overrides `MONGO_URI` inside the backend container so it connects to the `mongodb` service, not `localhost`.
+
+```bash
+docker compose up --build
+```
+
+Open `http://localhost:8080`. To seed the Compose database, run this in another terminal:
+
+```bash
+docker compose exec backend npm run seed
+```
+
+Compose stores MongoDB data in the named `mongodb_data` volume. This database is separate from the `mongo_data` volume used by the standalone `docker run` command. The Compose MongoDB service is not published to the host; use `docker compose exec mongodb mongosh` to access it from the CLI.
+
 ## API endpoints
 
 Every endpoint is under `/api/v1` and returns JSON. Successful responses use `{ "success": true, "data": ... }`; errors use `{ "success": false, "message": "..." }`.
@@ -147,19 +163,3 @@ Interpretation: cache hits should usually be quicker because they avoid the Mong
 - The in-process `EventEmitter` only reaches listeners on the same instance and loses work if that process crashes; use a durable queue such as RabbitMQ or Bull.
 - The `findOne` slot-clash check is a read-then-write race across instances; enforce uniqueness in MongoDB with a unique partial index for non-cancelled slots, or use transactions.
 - JWT authentication is already stateless; shared cache and background-job state should live in external services so instances can be replaced or scaled independently.
-
-## Viva notes
-
-- `requestLogger` registers a `finish` listener so it logs the final HTTP status and total response time. `authGuard` verifies the Bearer JWT and attaches only the user's ID and role; `authorize` checks that role before a restricted controller runs.
-- `validateAppointment` checks the request before database access. `notFound` handles unknown paths, and the final `errorHandler` converts Mongoose errors to safe JSON without exposing a stack trace.
-- `node-cache` stores the doctor list under one key for 60 seconds. `X-Cache` distinguishes reads from MongoDB (`MISS`) and cache (`HIT`); toggling a doctor's availability deletes that key.
-- After saving and sending a booking response, the controller emits `appointment-booked`. The shared EventEmitter invokes the reminder listener without awaiting it; the listener waits two seconds and logs timestamps, so the API response is not delayed.
-
-## Final report screenshots
-
-The exam handout asks for these in the submitted PDF report: appointment cards with both filters; Postman booking `201` and duplicate-slot `409`; build output with the separate chunk; DevTools Network under Slow 3G showing the chunk loaded only on `/doctor`; `X-Cache: MISS` then `HIT`; request log before `[REMINDER] done`; and the saved Appointment in MongoDB Compass/Atlas.
-
-## Known limitations
-
-- The exam specifies `react-router-dom` v6. The current v6 release triggers one high and one moderate `npm audit` advisory, and npm only reports a fix in v7; upgrading would violate the required stack.
-- The database clash check is intentionally a simple `findOne` followed by a save for this practical. It can race across multiple backend instances; see the scaling analysis for the database-level fix.
