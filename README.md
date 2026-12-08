@@ -23,6 +23,17 @@ Set one of these values for `MONGO_URI` in `backend/.env`:
 MONGO_URI=mongodb://127.0.0.1:27017/medislot
 ```
 
+**Local MongoDB in Docker**
+
+Run MongoDB as a standalone container; the React and Express apps still run locally, so the backend connects through the published host port:
+
+```bash
+docker run -d --name mongo -p 27017:27017 -v mongo_data:/data/db mongo:7
+docker exec mongo mongosh --quiet --eval 'db.runCommand({ ping: 1 })'
+```
+
+Set the backend's `MONGO_URI` to `mongodb://127.0.0.1:27017/medislot`. If the `mongo` container already exists but is stopped, start it with `docker start mongo` instead of creating another. This practical uses Docker only for MongoDB; it does not add Dockerfiles or Compose.
+
 **MongoDB Atlas**
 
 ```env
