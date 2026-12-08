@@ -82,6 +82,15 @@ h1, h2 { font-family: 'Manrope', Arial, sans-serif; letter-spacing: -.7px; }
 .appointment-details strong { color: #8a9aa8; font-size: .75rem; font-weight: 500; text-transform: uppercase; letter-spacing: .5px; }
 .video-tag { display: inline-block; width: fit-content; margin-right: 5px; padding: 3px 6px; border-radius: 4px; background: #e8f4f1; color: #187b6c; font-size: .65rem; font-weight: 800; letter-spacing: .5px; }
 .cancel-button { font-size: .85rem; }
+.booking-layout { display: grid; grid-template-columns: minmax(0, 620px) 1fr; gap: 42px; align-items: start; }
+.booking-card { padding: 30px; }
+.booking-card .form-stack { gap: 19px; }
+.payable-fee { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-top: 1px solid #e8edf2; color: #536879; }
+.payable-fee strong { color: #187b6c; font: 800 1.5rem 'Manrope', Arial, sans-serif; }
+.success-message { margin: 0; padding: 12px; border-radius: 8px; background: #eaf6ed; color: #287342; }
+.booking-note { padding: 22px 10px; color: #687d8c; line-height: 1.7; }
+.booking-note h2 { margin: 15px 0 8px; color: #233d50; font-size: 1.25rem; }
+.note-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #e3f2ef; color: #218b79; font-size: 1.5rem; }
 
 @media (max-width: 760px) {
   .site-header { height: auto; min-height: 68px; padding: 14px 5vw; gap: 16px; }
@@ -92,4 +101,5 @@ h1, h2 { font-family: 'Manrope', Arial, sans-serif; letter-spacing: -.7px; }
   .intro-panel h1 { font-size: 2.45rem; }
   .intro-stat { margin-top: 20px; }
   .appointment-details { grid-template-columns: repeat(2, 1fr); }
+  .booking-layout { grid-template-columns: 1fr; gap: 10px; }
 }
