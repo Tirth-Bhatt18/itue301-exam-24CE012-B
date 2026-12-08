@@ -80,6 +80,8 @@ function BookAppointmentPage() {
             <Spinner label="Loading doctors…" />
           ) : loadError ? (
             <ErrorMessage message={loadError} onRetry={loadDoctors} />
+          ) : doctors.length === 0 ? (
+            <p className="muted">No doctors are available yet. Seed the database, then refresh this page.</p>
           ) : (
             <form className="form-stack" onSubmit={handleSubmit}>
               <label>

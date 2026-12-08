@@ -89,7 +89,7 @@ function LoginPage() {
             {submitting ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Register and continue'}
           </button>
         </form>
-        <p className="demo-hint">Seeded doctor account: doctor@medislot.test / Doctor123!</p>
+        <p className="demo-hint">Seeded doctor login details are listed in the README.</p>
       </div>
     </section>
   );

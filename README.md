@@ -32,7 +32,7 @@ docker run -d --name mongo -p 27017:27017 -v mongo_data:/data/db mongo:7
 docker exec mongo mongosh --quiet --eval 'db.runCommand({ ping: 1 })'
 ```
 
-Set the backend's `MONGO_URI` to `mongodb://127.0.0.1:27017/medislot`. If the `mongo` container already exists but is stopped, start it with `docker start mongo` instead of creating another. This practical uses Docker only for MongoDB; it does not add Dockerfiles or Compose.
+Set the backend's `MONGO_URI` to `mongodb://127.0.0.1:27017/medislot`. If the `mongo` container already exists but is stopped, start it with `docker start mongo` instead of creating another. To stop and remove the container while keeping its database files, run `docker stop mongo` and `docker rm mongo`; rerunning the command above reuses the `mongo_data` volume. This standalone option runs the apps locally and MongoDB in Docker.
 
 **MongoDB Atlas**
 
@@ -61,8 +61,14 @@ npm start
 
 The seed script is safe to run again: it updates the named demo doctors and users instead of deleting existing data. It prints the demo logins:
 
-- Doctor: `doctor@medislot.test` / `Doctor123!`
+- Dr. Asha Mehta: `asha@medislot.test` / `AshaDoctor123!`
+- Dr. Ravi Shah: `ravi@medislot.test` / `RaviDoctor123!`
+- Dr. Neel Patel: `neel@medislot.test` / `NeelDoctor123!`
 - Patient: `patient@medislot.test` / `Patient123!`
+
+Public registration creates patient accounts only. Doctor accounts are provided by the seed script.
+
+The booking page loads doctor choices from `GET /doctors`; it does not use a hardcoded doctor list. Seed the database first so doctors appear. The selected database doctor ID is sent with the appointment request.
 
 The API listens on `http://localhost:5000` by default (or the configured `PORT`).
 

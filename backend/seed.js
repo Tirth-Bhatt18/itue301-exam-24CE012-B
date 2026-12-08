@@ -12,6 +12,12 @@ const seedDoctors = [
   { name: 'Dr. Neel Patel', specialization: 'Neurology', consultationFee: 700, isAvailable: false }
 ];
 
+const seedDoctorAccounts = [
+  { name: 'Dr. Asha Mehta', email: 'asha@medislot.test', password: 'AshaDoctor123!' },
+  { name: 'Dr. Ravi Shah', email: 'ravi@medislot.test', password: 'RaviDoctor123!' },
+  { name: 'Dr. Neel Patel', email: 'neel@medislot.test', password: 'NeelDoctor123!' }
+];
+
 async function seed() {
   try {
     await connectDB();
@@ -24,18 +30,17 @@ async function seed() {
       );
     }
 
-    const doctorPassword = 'Doctor123!';
     const patientPassword = 'Patient123!';
-    const [doctorHash, patientHash] = await Promise.all([
-      bcrypt.hash(doctorPassword, 10),
-      bcrypt.hash(patientPassword, 10)
-    ]);
+    for (const account of seedDoctorAccounts) {
+      const password = await bcrypt.hash(account.password, 10);
+      await User.findOneAndUpdate(
+        { email: account.email },
+        { name: account.name, email: account.email, password, role: 'doctor' },
+        { upsert: true, new: true, runValidators: true }
+      );
+    }
 
-    await User.findOneAndUpdate(
-      { email: 'doctor@medislot.test' },
-      { name: 'MediSlot Doctor', email: 'doctor@medislot.test', password: doctorHash, role: 'doctor' },
-      { upsert: true, new: true, runValidators: true }
-    );
+    const patientHash = await bcrypt.hash(patientPassword, 10);
     await User.findOneAndUpdate(
       { email: 'patient@medislot.test' },
       { name: 'MediSlot Patient', email: 'patient@medislot.test', password: patientHash, role: 'patient' },
@@ -43,7 +48,9 @@ async function seed() {
     );
 
     console.log('Seed complete. Test accounts:');
-    console.log('Doctor: doctor@medislot.test / Doctor123!');
+    for (const account of seedDoctorAccounts) {
+      console.log(`Doctor: ${account.email} / ${account.password}`);
+    }
     console.log('Patient: patient@medislot.test / Patient123!');
   } finally {
     await mongoose.disconnect();
