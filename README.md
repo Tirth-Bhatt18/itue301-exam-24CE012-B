@@ -142,7 +142,7 @@ Measured with `npm run build` in `frontend/`; sizes are the Vite-reported uncomp
 | Build | Main JavaScript bundle | DoctorPanel chunk |
 |---|---:|---:|
 | Before lazy loading (static import) | 179.71 kB (58.39 kB gzip) | Not emitted separately |
-| After lazy loading | 180.69 kB (58.89 kB gzip) | 0.42 kB (0.26 kB gzip) |
+| After lazy loading | 180.81 kB (58.93 kB gzip) | 0.42 kB (0.27 kB gzip) |
 
 The build confirms a separate `DoctorPanel` chunk. Because this placeholder page is tiny, the lazy-loading runtime overhead is slightly larger than the code removed from the main bundle; the measured main bundle therefore grows by about 0.98 kB.
 
