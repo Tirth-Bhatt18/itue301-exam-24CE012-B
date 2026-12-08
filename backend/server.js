@@ -8,6 +8,8 @@ const notFound = require('./middleware/notFound');
 const requestLogger = require('./middleware/requestLogger');
 const apiRoutes = require('./routes');
 
+require('./events/listeners/reminderListener');
+
 const app = express();
 
 app.use(requestLogger);

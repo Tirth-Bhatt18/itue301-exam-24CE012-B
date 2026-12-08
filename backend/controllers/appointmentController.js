@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
+const appointmentEvents = require('../events/appointmentEvents');
 
 const statusOrder = ['booked', 'checked-in', 'in-consultation', 'completed'];
 
@@ -53,7 +54,14 @@ async function bookAppointment(req, res, next) {
       fee
     });
 
-    return res.status(201).json({ success: true, data: appointment });
+    const response = res.status(201).json({ success: true, data: appointment });
+    appointmentEvents.emit('appointment-booked', {
+      appointmentNo: appointment.appointmentNo,
+      doctorName: doctor.name,
+      date: appointment.date,
+      timeSlot: appointment.timeSlot
+    });
+    return response;
   } catch (error) {
     return next(error);
   }
