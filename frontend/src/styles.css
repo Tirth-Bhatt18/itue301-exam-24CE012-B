@@ -71,6 +71,17 @@ h1, h2 { font-family: 'Manrope', Arial, sans-serif; letter-spacing: -.7px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .error-box { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px; border: 1px solid #f0d1d1; border-radius: 10px; background: #fff8f8; color: #a63e3e; }
 .error-box p { margin: 0; }
+.appointment-card { margin-bottom: 16px; }
+.appointment-topline { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.appointment-topline .eyebrow { margin: 0 0 5px; }
+.appointment-topline h2 { margin: 0; font-size: 1.15rem; }
+.status-pill { padding: 6px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; white-space: nowrap; }
+.appointment-number { color: #788997; font-size: .83rem; }
+.appointment-details { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 20px 0; }
+.appointment-details > span { display: grid; gap: 6px; color: #344d60; }
+.appointment-details strong { color: #8a9aa8; font-size: .75rem; font-weight: 500; text-transform: uppercase; letter-spacing: .5px; }
+.video-tag { display: inline-block; width: fit-content; margin-right: 5px; padding: 3px 6px; border-radius: 4px; background: #e8f4f1; color: #187b6c; font-size: .65rem; font-weight: 800; letter-spacing: .5px; }
+.cancel-button { font-size: .85rem; }
 
 @media (max-width: 760px) {
   .site-header { height: auto; min-height: 68px; padding: 14px 5vw; gap: 16px; }
@@ -80,4 +91,5 @@ h1, h2 { font-family: 'Manrope', Arial, sans-serif; letter-spacing: -.7px; }
   .intro-panel { padding: 0 4px; }
   .intro-panel h1 { font-size: 2.45rem; }
   .intro-stat { margin-top: 20px; }
+  .appointment-details { grid-template-columns: repeat(2, 1fr); }
 }
