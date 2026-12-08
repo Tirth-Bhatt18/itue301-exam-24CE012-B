@@ -1,4 +1,4 @@
-const appointmentEvents = require('../appointmentEvents');
+const appointmentEvents = require('../events/appointmentEvents');
 
 appointmentEvents.on('appointment-booked', async (details) => {
   try {

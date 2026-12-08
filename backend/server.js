@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('./config/loadEnv');
 
 const cors = require('cors');
 const express = require('express');
@@ -8,7 +8,7 @@ const notFound = require('./middleware/notFound');
 const requestLogger = require('./middleware/requestLogger');
 const apiRoutes = require('./routes');
 
-require('./events/listeners/reminderListener');
+require('./listeners/reminderListener');
 
 const app = express();
 

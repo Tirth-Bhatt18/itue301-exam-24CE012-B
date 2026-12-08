@@ -13,7 +13,12 @@ function validateAppointment(req, res, next) {
   }
 
   const appointmentDate = new Date(date);
-  if (!date || Number.isNaN(appointmentDate.getTime())) {
+  const isCalendarDate = typeof date === 'string'
+    && /^\d{4}-\d{2}-\d{2}$/.test(date)
+    && !Number.isNaN(appointmentDate.getTime())
+    && appointmentDate.toISOString().slice(0, 10) === date;
+
+  if (!isCalendarDate) {
     return res.status(400).json({ success: false, message: 'date must be a valid date' });
   }
 
