@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
+const User = require('../models/User');
 const appointmentEvents = require('../events/appointmentEvents');
 
 const statusOrder = ['booked', 'checked-in', 'in-consultation', 'completed'];
@@ -17,6 +18,20 @@ function appointmentDate(dateValue) {
 function makeAppointmentNo() {
   const randomDigits = Math.floor(100 + Math.random() * 900);
   return `MS${Date.now()}${randomDigits}`;
+}
+
+async function findDoctorIdForUser(userId) {
+  const user = await User.findById(userId).select('doctorId name');
+  if (!user) {
+    return null;
+  }
+
+  if (user.doctorId) {
+    return user.doctorId;
+  }
+
+  const doctor = await Doctor.findOne({ name: user.name }).select('_id');
+  return doctor?._id || null;
 }
 
 async function bookAppointment(req, res, next) {
@@ -67,6 +82,24 @@ async function bookAppointment(req, res, next) {
   }
 }
 
+async function getDoctorAppointments(req, res, next) {
+  try {
+    const doctorId = await findDoctorIdForUser(req.user.id);
+    if (!doctorId) {
+      return res.status(404).json({ success: false, message: 'No doctor profile is linked to this account' });
+    }
+
+    const appointments = await Appointment.find({ doctorId })
+      .sort({ date: 1, timeSlot: 1 })
+      .populate('patientId', 'name email phone')
+      .populate('doctorId', 'name specialization');
+
+    return res.status(200).json({ success: true, data: appointments });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function getMyAppointments(req, res, next) {
   try {
     const appointments = await Appointment.find({ patientId: req.user.id })
@@ -111,9 +144,18 @@ async function updateAppointmentStatus(req, res, next) {
       return res.status(400).json({ success: false, message: 'Appointment ID is invalid' });
     }
 
+    const doctorId = await findDoctorIdForUser(req.user.id);
+    if (!doctorId) {
+      return res.status(404).json({ success: false, message: 'No doctor profile is linked to this account' });
+    }
+
     const appointment = await Appointment.findById(req.params.id);
     if (!appointment) {
       return res.status(404).json({ success: false, message: 'Appointment not found' });
+    }
+
+    if (appointment.doctorId.toString() !== doctorId.toString()) {
+      return res.status(403).json({ success: false, message: 'You can only update your own appointments' });
     }
 
     const currentIndex = statusOrder.indexOf(appointment.status);
@@ -143,6 +185,7 @@ async function updateAppointmentStatus(req, res, next) {
 module.exports = {
   bookAppointment,
   cancelAppointment,
+  getDoctorAppointments,
   getMyAppointments,
   updateAppointmentStatus
 };

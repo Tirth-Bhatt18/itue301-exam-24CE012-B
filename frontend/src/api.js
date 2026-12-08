@@ -46,6 +46,10 @@ export function getMyAppointments(token) {
   return request('/appointments/my', { token });
 }
 
+export function getDoctorAppointments(token) {
+  return request('/appointments/doctor', { token });
+}
+
 export function cancelAppointment(id, token) {
   return request(`/appointments/${id}/cancel`, { method: 'PATCH', token });
 }

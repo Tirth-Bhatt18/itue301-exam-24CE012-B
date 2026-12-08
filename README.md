@@ -64,9 +64,11 @@ The seed script is safe to run again: it updates the named demo doctors and user
 - Dr. Asha Mehta: `asha@medislot.test` / `AshaDoctor123!`
 - Dr. Ravi Shah: `ravi@medislot.test` / `RaviDoctor123!`
 - Dr. Neel Patel: `neel@medislot.test` / `NeelDoctor123!`
+- Legacy Asha profile login: `doctor@medislot.test` / `Doctor123!`
 - Patient: `patient@medislot.test` / `Patient123!`
 
 Public registration creates patient accounts only. Doctor accounts are provided by the seed script.
+Each doctor login is linked to its corresponding profile; the legacy doctor login is linked to Dr. Asha Mehta. Run the seed script again after updating the app to create these links in an existing database.
 
 The booking page loads doctor choices from `GET /doctors`; it does not use a hardcoded doctor list. Seed the database first so doctors appear. The selected database doctor ID is sent with the appointment request.
 
@@ -123,6 +125,7 @@ Every endpoint is under `/api/v1` and returns JSON. Successful responses use `{ 
 | PATCH | `/doctors/:id` | Doctor | Toggle availability and invalidate the doctors cache |
 | POST | `/appointments` | Patient | Book an appointment |
 | GET | `/appointments/my` | Patient | List the signed-in patient's appointments |
+| GET | `/appointments/doctor` | Doctor | List appointments assigned to the signed-in doctor's profile |
 | PATCH | `/appointments/:id/cancel` | Owner | Cancel an appointment that is still booked |
 | PATCH | `/appointments/:id/status` | Doctor | Move to the next appointment status |
 
@@ -154,9 +157,9 @@ Measured with `npm run build` in `frontend/`; sizes are the Vite-reported uncomp
 | Build | Main JavaScript bundle | DoctorPanel chunk |
 |---|---:|---:|
 | Before lazy loading (static import) | 179.71 kB (58.39 kB gzip) | Not emitted separately |
-| After lazy loading | 180.81 kB (58.93 kB gzip) | 0.42 kB (0.27 kB gzip) |
+| After lazy loading | 181.04 kB (59.00 kB gzip) | 2.56 kB (1.10 kB gzip) |
 
-The build confirms a separate `DoctorPanel` chunk. Because this placeholder page is tiny, the lazy-loading runtime overhead is slightly larger than the code removed from the main bundle; the measured main bundle therefore grows by about 0.98 kB.
+The build confirms a separate `DoctorPanel` chunk. The earlier static-import measurement predates the appointment list and status controls now in that page, so the two main-bundle sizes are not a controlled comparison of lazy loading alone.
 
 ## Cache timing evidence
 

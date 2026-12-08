@@ -15,27 +15,31 @@ const seedDoctors = [
 const seedDoctorAccounts = [
   { name: 'Dr. Asha Mehta', email: 'asha@medislot.test', password: 'AshaDoctor123!' },
   { name: 'Dr. Ravi Shah', email: 'ravi@medislot.test', password: 'RaviDoctor123!' },
-  { name: 'Dr. Neel Patel', email: 'neel@medislot.test', password: 'NeelDoctor123!' }
+  { name: 'Dr. Neel Patel', email: 'neel@medislot.test', password: 'NeelDoctor123!' },
+  { name: 'MediSlot Doctor', doctorName: 'Dr. Asha Mehta', email: 'doctor@medislot.test', password: 'Doctor123!' }
 ];
 
 async function seed() {
   try {
     await connectDB();
 
+    const doctorIdsByName = new Map();
     for (const doctor of seedDoctors) {
-      await Doctor.findOneAndUpdate(
+      const savedDoctor = await Doctor.findOneAndUpdate(
         { name: doctor.name },
         doctor,
         { upsert: true, new: true, runValidators: true }
       );
+      doctorIdsByName.set(doctor.name, savedDoctor._id);
     }
 
     const patientPassword = 'Patient123!';
     for (const account of seedDoctorAccounts) {
       const password = await bcrypt.hash(account.password, 10);
+      const doctorId = doctorIdsByName.get(account.doctorName || account.name);
       await User.findOneAndUpdate(
         { email: account.email },
-        { name: account.name, email: account.email, password, role: 'doctor' },
+        { name: account.name, email: account.email, password, role: 'doctor', doctorId },
         { upsert: true, new: true, runValidators: true }
       );
     }
