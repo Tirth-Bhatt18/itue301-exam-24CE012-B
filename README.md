@@ -83,21 +83,33 @@ npm run dev
 
 `frontend/.env` should set `VITE_API_URL=http://localhost:5000/api/v1`. Open the local URL printed by Vite.
 
-## Run with Docker Compose
+## Run the whole project with Docker
 
-Copy `backend/.env.example` to `backend/.env` and set a private `JWT_SECRET`. Compose overrides `MONGO_URI` inside the backend container so it connects to the `mongodb` service, not `localhost`.
+From the repository root, Docker Compose builds the backend and frontend using `backend/Dockerfile` and `frontend/Dockerfile`, and starts all three services: MongoDB, the Express API, and the React app served by Nginx.
+
+Before the first run, create the backend environment file and set a private `JWT_SECRET`:
+
+```bash
+cp -n backend/.env.example backend/.env
+```
+
+If `backend/.env` already exists, keep it and make sure it has a private `JWT_SECRET`; `cp -n` will not overwrite it. Compose sets `MONGO_URI` inside the backend container to `mongodb://mongodb:27017/medislot`, so it connects to the Compose MongoDB service rather than `localhost`. The frontend build is configured to call the API at `http://localhost:5000/api/v1`.
 
 ```bash
 docker compose up --build
 ```
 
-Open `http://localhost:8080`. To seed the Compose database, run this in another terminal:
+When the services are ready, open `http://localhost:8080`. The API is available at `http://localhost:5000/api/v1`.
+
+Seed demo doctors and accounts by running this from another terminal at the repository root:
 
 ```bash
 docker compose exec backend npm run seed
 ```
 
-Compose stores MongoDB data in the named `mongodb_data` volume. This database is separate from the `mongo_data` volume used by the standalone `docker run` command. The Compose MongoDB service is not published to the host; use `docker compose exec mongodb mongosh` to access it from the CLI.
+To run in the background, use `docker compose up --build -d`. View backend logs with `docker compose logs -f backend`, and stop the services with `docker compose down`. The named `mongodb_data` volume is preserved when the services stop; avoid `docker compose down -v` unless you intend to delete the Compose database.
+
+This Compose database is separate from the `mongo_data` volume used by the standalone MongoDB command in the local-development section. The Compose MongoDB service is not published to the host; use `docker compose exec mongodb mongosh` to access it from the CLI.
 
 ## API endpoints
 
