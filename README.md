@@ -15,7 +15,21 @@ frontend/    React 18 + Vite application
 
 ### MongoDB
 
-Start a local MongoDB server and use `mongodb://127.0.0.1:27017/medislot`, or create an Atlas cluster and use its connection string. For Atlas, add your current IP address to the cluster's Network Access allowlist.
+Set one of these values for `MONGO_URI` in `backend/.env`:
+
+**Local MongoDB**
+
+```env
+MONGO_URI=mongodb://127.0.0.1:27017/medislot
+```
+
+**MongoDB Atlas**
+
+```env
+MONGO_URI=mongodb+srv://<db_username>:<url_encoded_password>@<cluster-name>.<cluster-id>.mongodb.net/medislot?retryWrites=true&w=majority
+```
+
+Replace the Atlas placeholders with the URI from Atlas **Connect → Drivers**. URL-encode special characters in the database user's password, and add your current IP address to the cluster's Network Access allowlist.
 
 ### Backend (terminal 1)
 
